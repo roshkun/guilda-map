@@ -54,15 +54,57 @@
   };
 
   /* ---------- construção do grafo ---------- */
+  var terrainZones = [];
+  function pointInPoly(pt, poly) {
+    var c = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      if ((poly[i][1] > pt[1]) !== (poly[j][1] > pt[1]) &&
+          pt[0] < (poly[j][0] - poly[i][0]) * (pt[1] - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c;
+    }
+    return c;
+  }
+  function initTerrainZones() {
+    terrainZones = (cfgT.terrainZones || []).map(function (z) {
+      var poly = z.polygon || (z.markerId && api.entries[z.markerId] && api.entries[z.markerId].data.area);
+      if (!poly || poly.length < 3 || !z.speedFactor || z.speedFactor >= 1) return null;
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (var i = 0; i < poly.length; i++) {
+        if (poly[i][0] < x0) x0 = poly[i][0]; if (poly[i][0] > x1) x1 = poly[i][0];
+        if (poly[i][1] < y0) y0 = poly[i][1]; if (poly[i][1] > y1) y1 = poly[i][1];
+      }
+      return { poly: poly, x0: x0, y0: y0, x1: x1, y1: y1, inv: 1 / z.speedFactor };
+    }).filter(Boolean);
+  }
+  function terrainMult(flat) {
+    if (!terrainZones.length || !flat || flat.length < 4) return 1;
+    var tot = 0, wsum = 0;
+    for (var i = 0; i < flat.length - 2; i += 2) {
+      var ax = flat[i], ay = flat[i + 1], bx = flat[i + 2], by = flat[i + 3];
+      var len = dist(ax, ay, bx, by);
+      if (!len) continue;
+      var mx = (ax + bx) * 0.5, my = (ay + by) * 0.5, m = 1;
+      for (var k = 0; k < terrainZones.length; k++) {
+        var z = terrainZones[k];
+        if (mx >= z.x0 && mx <= z.x1 && my >= z.y0 && my <= z.y1 && pointInPoly([mx, my], z.poly)) {
+          if (z.inv > m) m = z.inv;
+        }
+      }
+      tot += len; wsum += len * m;
+    }
+    return tot ? wsum / tot : 1;
+  }
+
   function addNode() { adj.push([]); return adj.length - 1; }
   function link(a, b, type, km, flat, flow) {
-    adj[a].push({ to: b, type: type, km: km, flat: flat, rev: false, flow: flow || 0 });
-    adj[b].push({ to: a, type: type, km: km, flat: flat, rev: true, flow: -(flow || 0) });
+    var mult = (type === 'road' || type === 'trail' || type === 'off' || type === 'bank') ? terrainMult(flat) : 1;
+    adj[a].push({ to: b, type: type, km: km, flat: flat, rev: false, flow: flow || 0, mult: mult });
+    adj[b].push({ to: a, type: type, km: km, flat: flat, rev: true, flow: -(flow || 0), mult: mult });
   }
   function dist(ax, ay, bx, by) { return Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); }
 
   function build() {
     kmPx = net.kmPerPx || cfgT.kmPerPx;
+    initTerrainZones();
     var gNodes = net.ground.nodes, tNodes = net.train.nodes;
     gN = gNodes.length;
     for (var i = 0; i < gN + tNodes.length; i++) addNode();
@@ -210,7 +252,7 @@
   function cost(e, o) {
     switch (e.type) {
       case 'road': case 'trail': case 'off': case 'bank':
-        var sp = cfgT.speeds[o.base][e.type]; return sp ? e.km / sp : Infinity;
+        var sp = cfgT.speeds[o.base][e.type]; return sp ? (e.km / sp) * (e.mult || 1) : Infinity;
       case 'train': return o.train ? e.km / cfgT.train.speedKmh : Infinity;
       case 'air': return o.air ? e.km / cfgT.aeronau.speedKmh : Infinity;
       case 'river':
