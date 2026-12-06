@@ -46,14 +46,58 @@
       "visible": true
     },
     {
+      "id": "capital-port",
+      "name": "Capitais Portuárias",
+      "icon": "⚓",
+      "color": "#f2c94c",
+      "style": "pin",
+      "size": 38,
+      "minZoom": 1,
+      "namesZoom": 1.5,
+      "visible": true
+    },
+    {
+      "id": "metropolis",
+      "name": "Metrópoles",
+      "icon": "★",
+      "color": "#f2f2f2",
+      "style": "pin",
+      "size": 34,
+      "minZoom": 2,
+      "namesZoom": 2.5,
+      "visible": true
+    },
+    {
+      "id": "metropolis-port",
+      "name": "Metrópoles Portuárias",
+      "icon": "⚓",
+      "color": "#cde8ff",
+      "style": "pin",
+      "size": 34,
+      "minZoom": 2,
+      "namesZoom": 2.5,
+      "visible": true
+    },
+    {
       "id": "city",
       "name": "Cidades",
       "icon": "🏙️",
-      "color": "#e8e8e8",
+      "color": "#e0e0e0",
       "style": "pin",
-      "size": 32,
-      "minZoom": 2,
-      "namesZoom": 2.5,
+      "size": 28,
+      "minZoom": 2.5,
+      "namesZoom": 3,
+      "visible": true
+    },
+    {
+      "id": "city-port",
+      "name": "Cidades Portuárias",
+      "icon": "⛵",
+      "color": "#9bd4e8",
+      "style": "pin",
+      "size": 28,
+      "minZoom": 2.5,
+      "namesZoom": 3,
       "visible": true
     },
     {
@@ -62,7 +106,18 @@
       "icon": "🏘️",
       "color": "#b9d48a",
       "style": "pin",
-      "size": 26,
+      "size": 24,
+      "minZoom": 3,
+      "namesZoom": 3.5,
+      "visible": true
+    },
+    {
+      "id": "town-port",
+      "name": "Vilas Portuárias",
+      "icon": "🛶",
+      "color": "#8cd4b5",
+      "style": "pin",
+      "size": 24,
       "minZoom": 3,
       "namesZoom": 3.5,
       "visible": true

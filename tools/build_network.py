@@ -187,7 +187,7 @@ def main():
     tp = np.array([p for d in tg.edges.values() for p in d['path']], dtype=np.float64)
     tree = cKDTree(tp)
     for m in markers:
-        if m['category'] in ('capital', 'city', 'town') and m['id'] not in stn:
+        if m['category'] in ('capital', 'capital-port', 'metropolis', 'metropolis-port', 'city', 'city-port', 'town', 'town-port') and m['id'] not in stn:
             if tree.query([m['x'], m['y']])[0] <= a.station_px:
                 stn[m['id']] = None
     # estações sem nó próprio: encaixa no trajeto
