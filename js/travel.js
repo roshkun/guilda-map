@@ -162,7 +162,7 @@
 
     // Aeronau: rede orgânica entre capitais (com escalas), sem sobrevoar as zonas proibidas (ex.: deserto de Darmir)
     var ac = cfgT.aeronau || {};
-    var ids = (ac.stations && ac.stations !== 'capitals' ? ac.stations : Object.keys(api.entries).filter(function (id) { return api.entries[id].data.category === 'capital'; }))
+    var ids = (ac.stations && ac.stations !== 'capitals' ? ac.stations : Object.keys(api.entries).filter(function (id) { var c = api.entries[id].data.category; return c === 'capital' || c === 'capital-port'; }))
       .filter(function (id) { return api.entries[id]; });
     var air = {};
     ids.forEach(function (id) {
@@ -288,7 +288,7 @@
       s.via.forEach(function (id) {
         var m = api.entries[id].data;
         if (m.name === from || m.name === to || m.name === s.from || m.name === s.to || seen[id]) return;
-        if (['capital', 'city', 'town', 'fort'].indexOf(m.category) < 0) return;
+        if (['capital', 'capital-port', 'metropolis', 'metropolis-port', 'city', 'city-port', 'town', 'town-port', 'fort'].indexOf(m.category) < 0) return;
         seen[id] = 1; names.push(m.name);
       });
       s.via = names;
