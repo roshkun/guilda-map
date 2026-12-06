@@ -26,7 +26,7 @@
     sea_l: { color: '#7a5cff', weight: 5, opacity: 0.95, dashArray: '14 6' }
   };
   var LEG_NAME = { road: 'Estrada', trail: 'Trilha', off: 'Fora de trilha', train: 'Ferroáurea', air: 'Aeronau',
-                   bank: 'Margem do rio', river: 'Rio', sea_s: 'Barco pequeno (costa)', sea_l: 'Navio grande' };
+                   bank: 'Margem do rio', river: 'Rio', sea_s: 'Barco pequeno (pinga-pinga)', sea_l: 'Navio grande (transoceânica)' };
   var LEG_ICON = { road: '🛤️', trail: '🥾', off: '🌿', train: '🚂', air: '🎈', bank: '🏞️', river: '🛶', sea_s: '⛵', sea_l: '🚢', wait: '⏳' };
   var WAIT_NAME = { train: 'Ferroáurea', air: 'Aeronau', boat: 'barco pequeno', ship: 'navio' };
 
@@ -434,8 +434,8 @@
     ];
     if (water) {
       defs.push({ id: 'river', label: 'Rios', icon: '🛶', style: STYLE.river, lines: sea(water.boat.edges, 0) });
-      defs.push({ id: 'sea_s', label: 'Rotas de barco pequeno', icon: '⛵', style: STYLE.sea_s, lines: sea(water.boat.edges, 1) });
-      defs.push({ id: 'sea_l', label: 'Rotas de navio grande', icon: '🚢', style: STYLE.sea_l, lines: sea(water.ship.edges, 2) });
+      defs.push({ id: 'sea_s', label: 'Pinga-pinga costeira (barco pequeno)', icon: '⛵', style: STYLE.sea_s, lines: sea(water.boat.edges, 1) });
+      defs.push({ id: 'sea_l', label: 'Transoceânica (navio grande)', icon: '🚢', style: STYLE.sea_l, lines: sea(water.ship.edges, 2) });
     }
     var air = (cfgT._airLinks || []).map(function (pr) {
       var A = api.entries[pr[0]].data, B = api.entries[pr[1]].data;
@@ -719,7 +719,7 @@
       if (!cfgT) { if (panel) panel.hidden = true; return; }
       Promise.all([
         fetch('data/network.json?v=18').then(function (r) { return r.json(); }),
-        fetch('data/water.json?v=18').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+        fetch('data/water.json?v=19').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       ]).then(function (res) {
         net = res[0]; water = res[1]; if (water && !cfgT.boats) water = null; build(); ready = true;
         api.extraHash = extraHash;
